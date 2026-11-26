@@ -47,10 +47,24 @@
 #define DISP_MUTEX_RUN       (HAKIOS_SOC_DISP_MUTEX0 + 0x24)
 
 #define OVL0_BASE            HAKIOS_SOC_DISP_OVL0
+#define OVL0_2L_BASE         (HAKIOS_SOC_DISP_OVL0 + 0x1000ULL)
+#define OVL_ROI_SIZE         0x020      /* (height << 16) | width of the region composed */
 #define OVL_SRC_CON          0x02c      /* a bit per layer the hardware composes */
 #define OVL_L0_CON           0x030
+#define OVL_L1_CON           0x050
+#define OVL_L2_CON           0x070
+#define OVL_L3_CON           0x090
+#define OVL_L0_SRC_SIZE      0x038
+#define OVL_L0_OFFSET        0x03c
 #define OVL_L0_PITCH         0x044
 #define OVL_L0_ADDR          0xf40
+#define OVL_L1_ADDR          0xf60
+#define OVL_L2_ADDR          0xf80
+#define OVL_L3_ADDR          0xfa0
+#define OVL2L_L0_CON         0x030
+#define OVL2L_L1_CON         0x050
+#define OVL2L_L0_ADDR        0xf40
+#define OVL2L_L1_ADDR        0xf60
 
 static inline uint32_t rd32(uint64_t a) { return *(volatile uint32_t *)a; }
 static inline void wr32(uint64_t a, uint32_t v) { *(volatile uint32_t *)a = v; }

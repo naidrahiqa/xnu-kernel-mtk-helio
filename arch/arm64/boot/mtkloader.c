@@ -417,7 +417,7 @@ static void display_find(void)
 
 	fb_base = LK_FB_BASE;
 	fb_pitch = LK_FB_PITCH;
-	if (addr >= LK_FB_BASE && addr < LK_FB_BASE + LK_FB_SIZE && pitch >= PANEL_W * 4 && pitch <= 4096) {
+	if (addr >= LK_FB_BASE && addr < LK_FB_BASE + LK_FB_SIZE && pitch >= PANEL_W * 4 && pitch <= 8192) {
 		fb_base = addr;
 		fb_pitch = pitch;
 	}
@@ -426,23 +426,41 @@ static void display_find(void)
 /* Opaque pixels only from here on: XNU's console writes alpha 0. */
 static void display_alpha_off(void)
 {
+	uint32_t size = ((uint32_t)PANEL_H << 16) | (uint32_t)PANEL_W;
 	uint32_t con = rd32(OVL0_BASE + OVL_L0_CON);
 	wr32(OVL0_BASE + OVL_L0_CON, con & ~(1u << 8));
+	wr32(OVL0_BASE + OVL_ROI_SIZE, size);
+	wr32(OVL0_BASE + OVL_L0_SRC_SIZE, size);
+	wr32(OVL0_BASE + OVL_L0_OFFSET, 0);
+	wr32(OVL0_BASE + OVL_L0_ADDR, (uint32_t)fb_base);
 	out("OVL0 L0_CON ");
 	out_hex(con);
 	out(" -> ");
 	out_hex(rd32(OVL0_BASE + OVL_L0_CON));
 
 	/*
-	 * LK composes two layers: layer 0 is the picture, and layer 3 is its own overlay with the
-	 * warning it prints on an unlocked phone ("Orange State: your device has been unlocked"),
-	 * from a buffer of its own. Nothing of the system writes to that buffer, so the words stayed on
-	 * top of the home screen. Leave the overlay's layers out of what the hardware composes.
+	 * Disable LK overlay layers (OVL0 1..3 and DISP_OVL0_2L 0..1 where Xiaomi LK keeps the
+	 * Redmi/Mi boot logo) so only OVL0 layer 0 is composed.
 	 */
 	uint32_t src = rd32(OVL0_BASE + OVL_SRC_CON);
-	wr32(OVL0_BASE + OVL_SRC_CON, src & 1u);
+	wr32(OVL0_BASE + OVL_L1_CON, 0);
+	wr32(OVL0_BASE + OVL_L2_CON, 0);
+	wr32(OVL0_BASE + OVL_L3_CON, 0);
+	wr32(OVL0_BASE + OVL_L1_ADDR, (uint32_t)fb_base);
+	wr32(OVL0_BASE + OVL_L2_ADDR, (uint32_t)fb_base);
+	wr32(OVL0_BASE + OVL_L3_ADDR, (uint32_t)fb_base);
+	wr32(OVL0_BASE + OVL_SRC_CON, 1u);
+	wr32(OVL0_2L_BASE + OVL_SRC_CON, 0);
+	wr32(OVL0_2L_BASE + OVL2L_L0_CON, 0);
+	wr32(OVL0_2L_BASE + OVL2L_L1_CON, 0);
+	wr32(OVL0_2L_BASE + OVL2L_L0_ADDR, (uint32_t)fb_base);
+	wr32(OVL0_2L_BASE + OVL2L_L1_ADDR, (uint32_t)fb_base);
 	wr32(DISP_MUTEX_EN, 1);
 	wr32(DISP_MUTEX_RUN, 1);
+	dbg_delay_ms(1);
+	__asm__ volatile("dsb sy");
+	dcache_clean_range(fb_base, (uint64_t)PANEL_H * fb_pitch);
+	__asm__ volatile("dsb sy");
 	out(", SRC_CON ");
 	out_hex(src);
 	out(" -> ");
