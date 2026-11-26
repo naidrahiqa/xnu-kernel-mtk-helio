@@ -32,6 +32,7 @@ scp_cfg = 0x105c0000                # ... reg 1: its configuration
 scp_clkctrl = 0x105c4000            # ... reg 2: its clocks
 ap_dma_btif_tx = 0x11000b80         # /btif@1100c000, reg 1: the BTIF's transmit channel of the AP DMA
 i2c2 = 0x11009000                   # /i2c2@11009000
+spi0 = 0x1100a000                   # /spi0@1100a000
 btif = 0x1100c000                   # /btif@1100c000, reg 0: the serial link to CONNSYS's Bluetooth
 i2c4 = 0x11011000                   # /i2c4@11011000
 spi2 = 0x11012000                   # /spi2@11012000

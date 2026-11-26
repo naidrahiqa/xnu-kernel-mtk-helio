@@ -43,6 +43,7 @@ enum {
 	HAKIOS_HAS_TOUCH_TD4160     = 1u << 8,  /* an OmniVision TD4160 (TouchComm) on SPI2, its pins bit-banged (touchscreen=2) */
 	HAKIOS_HAS_CONNSYS_MT6631   = 1u << 9,  /* CONNSYS with an MT6631: Wi-Fi and Bluetooth (connsys_step=N) */
 	HAKIOS_HAS_CAMERA_S5KJN1    = 1u << 10, /* a Samsung S5K JN1 on CSI through SENINF and CAMSV (mtkcam=1) */
+	HAKIOS_HAS_TOUCH_NOVATEK_NT36672C = 1u << 11, /* a Novatek NT36672C on SPI0 (pins 25..28, IRQ pin 1, RST pin 92; touchscreen=3) */
 };
 
 struct hakios_board {
@@ -62,7 +63,7 @@ struct hakios_board {
 	struct {
 		uint64_t topckgen, infracfg_ao, gpio, spm, toprgu, apmixed, pwrap, keypad;
 		uint64_t scp_sram, scp_cfg, scp_clkctrl;
-		uint64_t ap_dma_btif_tx, i2c2, btif, i2c4, spi2, msdc0, msdc1, mipi_rx;
+		uint64_t ap_dma_btif_tx, i2c2, spi0, btif, i2c4, spi2, msdc0, msdc1, mipi_rx;
 		uint64_t mfgcfg, mali;
 		uint64_t mmsys, disp_mutex0, smi_common, disp_ovl0;
 		uint64_t conn, conn_mcu, conn_hif_on, conn_top_misc_off, conn_wbg, conn_misc_on;

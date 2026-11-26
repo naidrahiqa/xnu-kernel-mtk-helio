@@ -16,7 +16,7 @@ soc = "mt0000"                      # arch/arm64/boot/dts/mediatek/mt0000.toml: 
 #   display-ovl-flip    frames shown by pointing OVL0 at a second picture in LK's framebuffer (fb_flip=1)
 # and these, each a driver of one part wired the way one phone has it -- list one only if your phone
 # has that part on the same pins and bus (Documentation/drivers.md):
-#   touch-td4160, connsys-mt6631, camera-s5kjn1
+#   touch-td4160, touch-novatek-nt36672c, connsys-mt6631, camera-s5kjn1
 features = []
 
 # What the loader is built with. Read every value from the phone under Android, as root.

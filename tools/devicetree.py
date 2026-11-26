@@ -64,7 +64,7 @@ BLOCKS = {
     'topckgen': ('topckgen', 0), 'infracfg_ao': ('infracfg_ao', 0), 'gpio': ('gpio', 0), 'spm': ('sleep', 0),
     'toprgu': ('toprgu', 0), 'apmixed': ('apmixed', 0), 'pwrap': ('pwrap', 0), 'keypad': ('kp', 0),
     'scp_sram': ('scp', 0), 'scp_cfg': ('scp', 1), 'scp_clkctrl': ('scp', 2),
-    'ap_dma_btif_tx': ('btif', 1), 'btif': ('btif', 0), 'i2c2': ('i2c2', 0), 'i2c4': ('i2c4', 0), 'spi2': ('spi2', 0),
+    'ap_dma_btif_tx': ('btif', 1), 'btif': ('btif', 0), 'i2c2': ('i2c2', 0), 'spi0': ('spi0', 0), 'i2c4': ('i2c4', 0), 'spi2': ('spi2', 0),
     'msdc0': ('mmc', 0), 'msdc1': ('msdc', 0), 'mipi_rx': ('mipi_rx_ana_csi0a', 0), 'mfgcfg': ('mfg_cfg', 0),
     'mali': ('mali', 0), 'mmsys': ('mmsys_config', 0), 'disp_mutex0': ('disp_mutex0', 0), 'smi_common': ('smi_common', 0),
     'disp_ovl0': ('disp_ovl0', 0), 'conn': ('wifi', 0), 'conn_mcu': ('consys', 0), 'conn_hif_on': ('consys', 4),

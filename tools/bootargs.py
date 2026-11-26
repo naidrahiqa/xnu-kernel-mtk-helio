@@ -116,7 +116,7 @@ def collect():
 
 AREAS = [
     ('Display, graphics and input', ('iokit/Kernel/MiniIOMobileFramebuffer', 'iokit/Kernel/MiniIOSurface', 'iokit/Kernel/Hakios',
-                                     'bsd/dev/mtk_mali', 'bsd/dev/mtk_tcm', 'bsd/dev/mtk_keys', 'bsd/dev/hakios_input',
+                                     'bsd/dev/mtk_mali', 'bsd/dev/mtk_tcm', 'bsd/dev/mtk_novatek', 'bsd/dev/mtk_keys', 'bsd/dev/hakios_input',
                                      'bsd/dev/hakios_fbgrab', 'bsd/dev/hakios_virtio_input', 'osfmk/arm64/hakios_fb')),
     ('Power, CPU and battery', ('bsd/dev/mtk_battery', 'bsd/dev/hakios_battery', 'bsd/dev/mtk_scp',
                                 'osfmk/arm64/psci_smp', 'osfmk/arm64/hakios_cpu', 'iokit/Kernel/GenericARMPE')),

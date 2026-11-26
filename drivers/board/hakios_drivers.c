@@ -38,6 +38,7 @@ hakios_drivers_init(void)
 	/* what a person touches and sees */
 	hakios_virtio_input_init();    /* boot-arg virtio_input=1: QEMU's pointer and keyboard */
 	mtk_tcm_init();                 /* boot-arg touchscreen=2: the TD4160 touch screen (feature touch-td4160) */
+	mtk_novatek_init();             /* boot-arg touchscreen=3: the NT36672C touch screen (feature touch-novatek-nt36672c) */
 	mtk_keys_init();                /* boot-arg buttons=2: the power and volume keys (keys-mt6358) */
 	hakios_prof_start();            /* boot-arg hakios_prof=NAME: a sampling profiler */
 	hakios_net_init();             /* en0, if something carries its frames */

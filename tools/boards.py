@@ -73,7 +73,7 @@ SOC_SCHEMA = {
                  'psci': (('smc', 'hvc'), True), 'debug_core0': (A, False)},
     'blocks': {key: (A, False) for key in (
         'topckgen', 'infracfg_ao', 'gpio', 'spm', 'toprgu', 'apmixed', 'pwrap', 'keypad', 'scp_sram', 'scp_cfg',
-        'scp_clkctrl', 'ap_dma_btif_tx', 'i2c2', 'btif', 'i2c4', 'spi2', 'msdc0', 'msdc1', 'mipi_rx', 'mfgcfg',
+        'scp_clkctrl', 'ap_dma_btif_tx', 'i2c2', 'spi0', 'btif', 'i2c4', 'spi2', 'msdc0', 'msdc1', 'mipi_rx', 'mfgcfg',
         'mali', 'mmsys', 'disp_mutex0', 'smi_common', 'disp_ovl0', 'conn', 'conn_mcu', 'conn_hif_on',
         'conn_top_misc_off', 'conn_wbg', 'conn_misc_on', 'camsys', 'smi_larb3', 'seninf', 'camsv0', 'camsv1')},
     'cpufreq': {'armpll_big_con1': (X, True), 'big_mhz': (D, True)},
@@ -99,6 +99,7 @@ BOARD_SCHEMA = {
 FEATURE_BLOCKS = {
     'emmc-msdc': ('msdc0',),
     'touch-td4160': ('spi2', 'gpio'),
+    'touch-novatek-nt36672c': ('spi0', 'gpio'),
     'keys-mt6358': ('keypad', 'pwrap', 'apmixed', 'topckgen'),
     'gpu-mali-g52': ('topckgen', 'infracfg_ao', 'spm', 'mfgcfg', 'mali'),
     'connsys-mt6631': ('spm', 'pwrap', 'gpio', 'toprgu', 'infracfg_ao', 'btif', 'ap_dma_btif_tx', 'conn', 'conn_mcu',
@@ -110,10 +111,11 @@ FEATURE_BLOCKS = {
     'display-ovl-flip': ('disp_ovl0',),
 }
 FEATURE_SECTIONS = {'battery-mt6358': ('battery',), 'connsys-mt6631': ('connsys',), 'display-ovl-flip': ('display',),
-                    'touch-td4160': ('display',), 'emmc-msdc': ('loader',)}
+                    'touch-td4160': ('display',), 'touch-novatek-nt36672c': ('display',), 'emmc-msdc': ('loader',)}
 FEATURE_BOOTARGS = {
     'emmc-msdc': 'emmc_root=1: the root on the flash, read by the kernel',
     'touch-td4160': 'touchscreen=2',
+    'touch-novatek-nt36672c': 'touchscreen=3',
     'keys-mt6358': 'buttons=2; mtk_cpufreq=1 looks at the clocks, =2 raises them; mali_mhz=N',
     'gpu-mali-g52': 'mali=1',
     'connsys-mt6631': 'connsys_step=N: 1 and 2 only read, 16 makes the radio en0, 17 also joins fw/network; '

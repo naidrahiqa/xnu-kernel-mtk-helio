@@ -44,6 +44,7 @@ void hakios_drivers_init(void);         /* every driver started, in order: bsd_i
 void hakios_input_init(void);          /* /dev/hakios-touch */
 void hakios_virtio_input_init(void);   /* boot-arg virtio_input=1: QEMU's virtio pointer and keyboard */
 void mtk_tcm_init(void);            /* boot-arg touchscreen=2: the first phone's OmniVision TD4160 */
+void mtk_novatek_init(void);        /* boot-arg touchscreen=3: Novatek NT36672C on SPI0 (Redmi 10 family) */
 void mtk_mali_init(void);            /* boot-arg mali=1: the first phone's Mali-G52 brought up */
 void mtk_keys_init(void);         /* boot-arg buttons=2: the first phone's power and volume keys */
 /*

@@ -182,6 +182,7 @@ INPUT: KEYS AND TOUCH
 F:	drivers/board/hakios_input.c
 F:	drivers/board/mtk_keys.c
 F:	drivers/board/mtk_tcm.c
+F:	drivers/board/mtk_novatek.c
 F:	include/board/hakios_input.h
 F:	arch/arm64/boot/mtkspi.h
 F:	arch/arm64/boot/tcm.h
