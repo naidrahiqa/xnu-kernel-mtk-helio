@@ -15,14 +15,22 @@ MESA_SRC=${MESA_SRC:-$ROOT/kernel/deps/build/mesa/mesa-25.0.7}
 O=${OBJ:-$ROOT/build/ios27/obj}/mali
 SDK=${SDK:-$THEOS/sdks/iPhoneOS16.5.sdk}
 PACSTRIP=$ROOT/darwin/tools/pacstrip
-LDID=${LDID:-$ROOT/darwin/tools/macos/ldid}
+if [ "$(uname -s)" = Darwin ]; then
+	LDID=${LDID:-$ROOT/darwin/tools/macos/ldid}
+else
+	LDID=${LDID:-$THEOS/toolchain/linux/iphone/bin/ldid}
+fi
 S=$ROOT/userland/src/mali
 [ -f "$MESA_SRC/src/panfrost/lib/genxml/v7.xml" ] || { echo "mali27.sh: no Mesa tree in $MESA_SRC (kernel/deps/setup.sh)"; exit 1; }
 [ -d "$SDK" ] || { echo "mali27.sh: no $SDK"; exit 1; }
 if [ ! -x "$PACSTRIP" ] || [ "$ROOT/darwin/tools/pacstrip.c" -nt "$PACSTRIP" ]; then
 	# as mtk27.sh env builds it
-	clang -O2 -w -I"$ROOT/darwin/tools/macos" -include "$ROOT/darwin/tools/macos/cfr.h" -o "$PACSTRIP" \
-		"$ROOT/darwin/tools/pacstrip.c"
+	if [ "$(uname -s)" = Darwin ]; then
+		clang -O2 -w -I"$ROOT/darwin/tools/macos" -include "$ROOT/darwin/tools/macos/cfr.h" -o "$PACSTRIP" \
+			"$ROOT/darwin/tools/pacstrip.c"
+	else
+		clang -O2 -w -o "$PACSTRIP" "$ROOT/darwin/tools/pacstrip.c" -lcrypto
+	fi
 fi
 mkdir -p $O/gen/genxml
 python3 "$MESA_SRC/src/panfrost/lib/genxml/gen_pack.py" "$MESA_SRC/src/panfrost/lib/genxml/v7.xml" > $O/gen/genxml/v7_pack.h

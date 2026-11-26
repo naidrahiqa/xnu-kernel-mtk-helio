@@ -41,8 +41,10 @@ MESA=${MESA:-${OBJ:-$RN/userland/obj26}/libOSMesa.8.dylib}
 [ -f "$MESA" ] || { echo "metal27.sh: no Mesa in $MESA (mesa26e.sh with DRIVERS=softpipe,panfrost)"; exit 1; }
 nm -gU "$MESA" | grep -q " _rwa_device_open$" || { echo "metal27.sh: $MESA has no AIR compiler (rwa_device_open)"; exit 1; }
 cp "$MESA" $O/libOSMesa.8.dylib
+QC_MTL="$REL/rootfs/System/Library/Frameworks/QuartzCore.framework/default.metallib"
+if [ -f "$QC_MTL" ]; then
 # the air64 slice of a fat file: lipo does not know the architecture, so it is cut out by its fat header
-python3 - "$REL/rootfs/System/Library/Frameworks/QuartzCore.framework/default.metallib" $O/QuartzCore-default.metallib <<'PY'
+python3 - "$QC_MTL" $O/QuartzCore-default.metallib <<'PY'
 import struct, sys
 b = open(sys.argv[1], 'rb').read()
 magic, n = struct.unpack_from('>II', b, 0)
@@ -58,3 +60,6 @@ for i in range(n):
 else:
     raise SystemExit('no air64 slice')
 PY
+else
+	echo "metal27.sh: skipped QuartzCore-default.metallib (no unpacked IPSW at $QC_MTL yet)"
+fi

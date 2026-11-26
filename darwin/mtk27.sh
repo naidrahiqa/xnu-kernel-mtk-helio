@@ -35,16 +35,22 @@ make_env() {
 		$DR/build-tools/theos/toolchain/linux/iphone/bin $OBJ
 	[ -d "$THEOS/sdks/iPhoneOS16.5.sdk" ] || { echo "mtk27: no $THEOS/sdks/iPhoneOS16.5.sdk"; exit 1; }
 	ln -sfn "$THEOS/sdks/iPhoneOS16.5.sdk" $TH/sdks/iPhoneOS16.5.sdk
-	cp "$ROOT/darwin/tools/macos/ldid" $TH/toolchain/linux/iphone/bin/ldid
-	cp "$ROOT/darwin/tools/macos/ldid" $DR/build-tools/theos/toolchain/linux/iphone/bin/ldid
-	# GNU sed's -i without a suffix, which macOS's sed takes as -i ''
-	cat > $DR/bin/sed <<'SH'
+	if [ "$(uname -s)" = Darwin ]; then
+		cp "$ROOT/darwin/tools/macos/ldid" $TH/toolchain/linux/iphone/bin/ldid
+		cp "$ROOT/darwin/tools/macos/ldid" $DR/build-tools/theos/toolchain/linux/iphone/bin/ldid
+		# GNU sed's -i without a suffix, which macOS's sed takes as -i ''
+		cat > $DR/bin/sed <<'SH'
 #!/bin/bash
 args=()
 for a in "$@"; do if [ "$a" = -i ]; then args+=(-i ""); else args+=("$a"); fi; done
 exec /usr/bin/sed "${args[@]}"
 SH
-	chmod +x $DR/bin/sed
+		chmod +x $DR/bin/sed
+	else
+		ln -sfn "$THEOS/toolchain/linux/iphone/bin/ldid" $TH/toolchain/linux/iphone/bin/ldid
+		ln -sfn "$THEOS/toolchain/linux/iphone/bin/ldid" $DR/build-tools/theos/toolchain/linux/iphone/bin/ldid
+		rm -f $DR/bin/sed
+	fi
 	cat > $DR/xnu-env.sh <<SH
 # darwin-renoir's xnu-env.sh, as the darwin/ scripts use it: this repository's tools and theos
 source "$ROOT/kernel/env.sh"
@@ -67,9 +73,13 @@ SH
 	cp -a "$ROOT/userland/root" $DR/userland/root
 	if [ ! -x "$ROOT/darwin/tools/pacstrip" ] || [ "$ROOT/darwin/tools/pacstrip.c" -nt "$ROOT/darwin/tools/pacstrip" ]; then
 		log "building pacstrip"
-		# macOS: CommonCrypto for OpenSSL's three digests, and no copy_file_range (pacstrip copies by itself then)
-		clang -O2 -w -I"$ROOT/darwin/tools/macos" -include "$ROOT/darwin/tools/macos/cfr.h" \
-			-o "$ROOT/darwin/tools/pacstrip" "$ROOT/darwin/tools/pacstrip.c"
+		if [ "$(uname -s)" = Darwin ]; then
+			# macOS: CommonCrypto for OpenSSL's three digests, and no copy_file_range (pacstrip copies by itself then)
+			clang -O2 -w -I"$ROOT/darwin/tools/macos" -include "$ROOT/darwin/tools/macos/cfr.h" \
+				-o "$ROOT/darwin/tools/pacstrip" "$ROOT/darwin/tools/pacstrip.c"
+		else
+			clang -O2 -w -o "$ROOT/darwin/tools/pacstrip" "$ROOT/darwin/tools/pacstrip.c" -lcrypto
+		fi
 	fi
 	# gl26.sh writes into darwin/userland/obj26 whatever OBJ says: that is $OBJ here
 	ln -sfn "$OBJ" "$ROOT/darwin/userland/obj26"

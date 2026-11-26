@@ -13,8 +13,10 @@ Everything else - header fields, cmdline, ramdisk, dtb - is copied from the Andr
 """
 import gzip
 import hashlib
+import os
 import struct
 import sys
+import zlib
 
 CHAIN_OFFSET = 0x40000
 BOOT_PARTITION = 32 << 20
@@ -43,8 +45,19 @@ def main():
     second = d[off:off + ssize]; off += pages(ssize)
     rdo = d[off:off + rdo_size]; off += pages(rdo_size)
     dtb = d[off:off + dtb_size]
+    assert len(kernel) == ksize, f'{src}: truncated kernel ({len(kernel)} < {ksize})'
+    assert len(ramdisk) == rsize, f'{src}: truncated ramdisk ({len(ramdisk)} < {rsize})'
+    assert len(second) == ssize, f'{src}: truncated second ({len(second)} < {ssize})'
+    assert len(rdo) == rdo_size, f'{src}: truncated recovery dtbo ({len(rdo)} < {rdo_size})'
+    assert len(dtb) == dtb_size, f'{src}: truncated dtb ({len(dtb)} < {dtb_size})'
 
-    image = gzip.decompress(kernel) if kernel[:2] == b'\x1f\x8b' else kernel
+    if kernel[:2] == b'\x1f\x8b':
+        dc = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        image = dc.decompress(kernel)
+        if dc.unused_data:
+            image += dc.unused_data
+    else:
+        image = kernel
     assert image[0x38:0x3c] == b'ARM\x64', 'Android kernel is not an arm64 Image'
     linux_image_size = struct.unpack_from('<Q', image, 0x10)[0]
 
@@ -70,11 +83,13 @@ def main():
     hdr[576:608] = pad(sha.digest(), 32)
 
     img = bytes(hdr) + pad(new_kernel, page) + pad(ramdisk, page) + pad(second, page) + pad(rdo, page) + pad(dtb, page)
-    # boot_a on the first phone is 32 MB: an image any larger is refused by fastboot, and a script that
-    # sends fastboot's output nowhere would carry on as if it had been flashed
-    if len(img) > BOOT_PARTITION:
-        raise SystemExit(f'{out}: {len(img)} bytes, more than the {BOOT_PARTITION} of the boot partition '
-                         f'({len(img) - BOOT_PARTITION} too many): the payload has to shrink')
+    # boot_a is 32 MB on x6826b and 64 MB on selene: infer from a full partition dump (multiple of 1 MB) or env
+    limit = int(os.environ.get('BOOT_PARTITION_SIZE', 0))
+    if not limit:
+        limit = len(d) if len(d) >= BOOT_PARTITION and len(d) % (1 << 20) == 0 else BOOT_PARTITION
+    if len(img) > limit:
+        raise SystemExit(f'{out}: {len(img)} bytes, more than the {limit} of the boot partition '
+                         f'({len(img) - limit} too many): the payload has to shrink')
     open(out, 'wb').write(img)
     print(f'{out}: {len(img)} bytes (program {len(prog)}, Image {len(image)}, payload {len(payload)}, kernel gz {len(new_kernel)})')
 
