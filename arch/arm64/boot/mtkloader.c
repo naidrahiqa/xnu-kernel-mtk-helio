@@ -2141,8 +2141,8 @@ static uint32_t cpu_mhz(void)
 #define TOUCH_STAGE         HAKIOS_LOADER_SCRATCH
 
 /* The SPI clock mux as we found it, so that Android can be given it back that way. */
-static uint32_t touch_clk_cfg2;
-static int touch_clk_cfg2_seen;
+static uint32_t touch_clk_cfg2 __attribute__((unused));
+static int touch_clk_cfg2_seen __attribute__((unused));
 
 /*
  * The controller keeps its firmware in RAM and loses it at every reset, so whoever boots the

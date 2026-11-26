@@ -39,7 +39,7 @@ if [ ! -f "$OUT/font8x16.h" ]; then
 	fi
 fi
 
-CFLAGS=(--target=aarch64-linux-gnu -ffreestanding -nostdlib -fno-builtin -mgeneral-regs-only -mstrict-align -Os -Wall -Wextra
+CFLAGS=(--target=aarch64-linux-gnu -ffreestanding -nostdlib -fno-builtin -fno-stack-protector -mgeneral-regs-only -mstrict-align -Os -Wall -Wextra
 	-I"$PLATFORM" -I"$OUT")
 LOAD=$(sed -n 's/^#define HAKIOS_LOADER_KERNEL_LOAD *\(0x[0-9a-f]*\)ULL$/\1/p' "$PLATFORM/hakios_platform.h")
 clang "${CFLAGS[@]}" "$@" -c "$HERE/start.S" -o "$OUT/start.o"
