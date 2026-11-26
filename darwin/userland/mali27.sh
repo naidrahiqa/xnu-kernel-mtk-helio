@@ -97,7 +97,8 @@ PY
 	ls -la $O/libhakiosmali.dylib
 fi
 rm -f $O/libhakios-mali.a
-ar rcs $O/libhakios-mali.a $O/v7.o $O/gpu.o $O/pass.o $O/draw.o $O/blit.o $O/metal.o $O/fake_gpu.o $O/iokit_transport.o
+AR=llvm-ar; command -v llvm-ar >/dev/null || AR=ar
+$AR rcs $O/libhakios-mali.a $O/v7.o $O/gpu.o $O/pass.o $O/draw.o $O/blit.o $O/metal.o $O/fake_gpu.o $O/iokit_transport.o
 $CXX -o $O/mali-probe $O/probe.o $O/libhakios-mali.a $COMPILER_OBJ "${COMPILER_LIBS[@]}" -framework IOKit \
 	-framework CoreFoundation -framework IOSurface -lc++
 # arm64e code made runnable on a processor without pointer authentication, then signed (root26-sys.sh signs it
