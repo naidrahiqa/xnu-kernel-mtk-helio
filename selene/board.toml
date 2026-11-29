@@ -1,0 +1,54 @@
+# Xiaomi Redmi 10 (selene): MediaTek Helio G88 (MT6769H), Mali-G52 MC2, 1080 x 2400 panel, eMMC.
+# Verified from hakios-selene/fw-selene/ (fdt.dtb, iomem.txt) and hakios-xnu-kernel-selene/mtkloader/board.h.
+
+name = "selene"
+description = "Xiaomi Redmi 10 (selene)"
+soc = "mt6768"
+
+# Features verified working on selene hardware so far.
+features = [
+    "emmc-msdc",
+    "keys-mt6358",
+    "gpu-mali-g52",
+    "display-ovl-flip",
+    "touch-novatek-nt36672c",
+]
+
+[loader]
+kernel_load = 0x40080000
+chain_stub = 0x4a000000
+xnu_base = 0xc0000000
+xnu_size = 0xfe000000               # 3.97 GiB contiguous System RAM (verified /proc/iomem: c0000000-1bfff4fff)
+marker = 0x4d0df000                 # 4 KB preserved ramoops ftrace zone (0x80000000 is wiped on warm reset on selene)
+panic_log = 0x80100000
+panic_log_size = 0x80000
+scratch = 0x50000000
+test_buffer = 0xa0000000
+core_order = [0, 7, 6, 1, 2, 3, 4, 5]
+system_partition = "xnusys"
+
+[ramoops]
+console = 0x4d09f000
+console_size = 0x40000
+pmsg = 0x4d0e0000
+pmsg_size = 0x10000
+dump = 0x4d010000
+dump_size = 0x8f000
+
+[display]
+fb_base = 0x7e605000
+fb_size = 0x17e8000
+fb_pitch = 4352                     # 1088 pixels (1080 aligned to 32)
+width = 1080
+height = 2400
+
+[fbdiag]
+marker = 0x4d0df000
+probes = [0x42000000, 0x80000000, 0xc0000000]
+dump = []
+
+[boot]
+android_device = "OP61EFL1"         # live `getprop ro.product.device` on ColorOS16 port
+cpus = 4
+seconds = 120
+bootargs = ["touchscreen=3", "mali=1", "buttons=2", "fbscale=2"]

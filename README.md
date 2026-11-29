@@ -7,6 +7,7 @@ works, what was verified and when, where the values are from) and, where there i
 
 | Package | Device | SoC |
 | --- | --- | --- |
+| [`selene`](selene/README.md) | Xiaomi Redmi 10 | MediaTek Helio G88 (MT6768) |
 | [`x6826b`](x6826b/README.md) | Infinix Hot 20 | MediaTek Helio G85 (MT6768) |
 
 In a checkout of the main branch:
