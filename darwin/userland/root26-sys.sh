@@ -304,10 +304,11 @@ echo "/hakios/lib/libhakios-brightness.dylib SpringBoard backboardd Preferences"
 # BlueTool: its service com.apple.BlueTool answered by libhakios (inject.c bluetool_serves: no addresses of 16.5's in
 # it), as on 16.5: the boot script it would run picks a Broadcom firmware this phone has not got. Not bluetoothd:
 # inject.c's hooks there are at 16.5's addresses.
-sed -i '' -e 's|^\(/hakios/lib/libhakios\.dylib .*\)$|\1 Spotlight BlueTool|' $T/etc/inject.conf
+sed -i.bak -e 's|^\(/hakios/lib/libhakios\.dylib .*\)$|\1 Spotlight BlueTool|' $T/etc/inject.conf
 # PREFS_LOG=1: and Settings, for its log lines about Bluetooth and pairing kept for the host (inject.c
 # preferences_log_watched; libhakios does nothing else there)
-[ "${PREFS_LOG:-}" = 1 ] && sed -i '' -e 's|^\(/hakios/lib/libhakios\.dylib .*\)$|\1 Preferences|' $T/etc/inject.conf
+[ "${PREFS_LOG:-}" = 1 ] && sed -i.bak -e 's|^\(/hakios/lib/libhakios\.dylib .*\)$|\1 Preferences|' $T/etc/inject.conf
+rm -f $T/etc/inject.conf.bak
 # The kernel matches executable names, not the build template's @apps token.
 python3 - "$T/etc/inject.conf" "$REL/rootfs" <<'PY'
 import pathlib, plistlib, sys
