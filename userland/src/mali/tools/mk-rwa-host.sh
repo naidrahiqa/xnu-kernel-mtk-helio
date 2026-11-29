@@ -47,19 +47,26 @@ LIBS=(
 	$L/panfrost/compiler/valhall/libpanfrost_valhall_disasm.a $L/panfrost/util/libpanfrost_util.a
 	$L/panfrost/shared/libpanfrost_shared.a $L/compiler/air/libair.a $L/compiler/nir/libnir.a $L/compiler/libcompiler.a
 	$L/util/libmesa_util.a $L/util/libmesa_util_sse41.a $L/c11/impl/libmesa_util_c11.a $L/util/blake3/libblake3.a -lz)
+if [ "$(uname -s)" = Darwin ]; then
+	HOST_FRAMEWORKS=(-framework IOKit -framework CoreFoundation)
+	HOST_CF=(-framework CoreFoundation)
+else
+	HOST_FRAMEWORKS=(-lpthread -lm)
+	HOST_CF=(-lpthread -lm)
+fi
 clang++ -o "$OUT/rwacheck" "$OUT/rwacheck.o" "${AIR[@]}" "$OUT/rwa_mali.o" "$OUT/rwa_shader.o" "$OUT/rwa_helio.o" "$OUT/kmali.o" "${LIBS[@]}" \
-	-framework IOKit -framework CoreFoundation
+	"${HOST_FRAMEWORKS[@]}"
 # airdump: a function's AIR bitcode out of a metallib (for llvm-dis); rwavariant: a captured pipeline built here
 # shellcheck disable=SC2086
 clang -std=c11 -O1 -g -Wall $DEFS "${INC[@]}" -c "$HERE/airdump.c" -o "$OUT/airdump.o"
 clang++ -o "$OUT/airdump" "$OUT/airdump.o" "${AIR[@]}" $L/compiler/air/libair.a $L/compiler/nir/libnir.a $L/compiler/libcompiler.a \
 	$L/util/libmesa_util.a $L/util/libmesa_util_sse41.a $L/c11/impl/libmesa_util_c11.a $L/util/blake3/libblake3.a -lz \
-	-framework CoreFoundation
+	"${HOST_CF[@]}"
 # shellcheck disable=SC2086
 clang -std=c11 -O1 -g -Wall -DPAN_ARCH=7 -DRWA_HOST_FAKE=1 $DEFS "${INC[@]}" -c "$HERE/rwavariant.c" -o "$OUT/rwavariant.o"
 clang++ -o "$OUT/rwavariant" "$OUT/rwavariant.o" "${AIR[@]}" "$OUT/rwa_mali.o" "$OUT/rwa_shader.o" "$OUT/rwa_helio.o" "$OUT/kmali.o" \
-	"${LIBS[@]}" -framework IOKit -framework CoreFoundation
+	"${LIBS[@]}" "${HOST_FRAMEWORKS[@]}"
 clang -std=c11 -O1 -g -Wall -DPAN_ARCH=7 -DRWA_HOST_FAKE=1 $DEFS "${INC[@]}" -c "$HERE/rwagen.c" -o "$OUT/rwagen.o"
 clang++ -o "$OUT/rwagen" "$OUT/rwagen.o" "${AIR[@]}" "$OUT/rwa_mali.o" "$OUT/rwa_shader.o" "$OUT/rwa_helio.o" "$OUT/kmali.o" \
-	"${LIBS[@]}" -framework IOKit -framework CoreFoundation
+	"${LIBS[@]}" "${HOST_FRAMEWORKS[@]}"
 echo "$OUT/rwacheck $OUT/airdump $OUT/rwavariant $OUT/rwagen"

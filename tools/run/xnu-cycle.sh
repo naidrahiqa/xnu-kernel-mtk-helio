@@ -63,7 +63,7 @@ echo "XNU is running; Android comes back by itself"
 WAIT_ITERS=$(( (SECS + 300) / 3 ))
 for i in $(seq 1 $WAIT_ITERS); do [ "$(adb -s $S get-state 2>/dev/null)" = device ] && break; sleep 3; done
 sleep 3
-for i in $(seq 1 10); do adb -s $S shell 'su -c "cat /sys/fs/pstore/console-ramoops-0"' > "$OUT" 2>/dev/null && [ -s "$OUT" ] && break; sleep 2; done
+for i in $(seq 1 10); do adb -s $S shell 'su -c "for f in /sys/fs/pstore/console-ramoops-2 /sys/fs/pstore/console-ramoops-0 /sys/fs/pstore/console-ramoops; do [ -s \$f ] && cat \$f && break; done"' > "$OUT" 2>/dev/null && [ -s "$OUT" ] && break; sleep 2; done
 # what the kernel kept for the host (kern.hakios.host_keep: the pipeline recipes, whole however long the run was),
 # which mtkloader put into the pmsg zone: appended to the log, when it is this run's and not Android's own
 adb -s $S shell 'su -c "cat /sys/fs/pstore/pmsg-ramoops-0"' > "$OUT.keep" 2>/dev/null || true

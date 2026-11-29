@@ -38,7 +38,11 @@ adb -s "$S" push "$OUT/tail.bin" $TMP > /dev/null
 adb -s "$S" shell "su -c 'dd if=$TMP of=$DEV bs=512 seek=$SEEK conv=notrunc 2>/dev/null; sync'"
 N=$(( $(wc -c < "$OUT/tail.bin") ))
 GOT=$(adb -s "$S" shell "su -c 'dd if=$DEV bs=512 skip=$SEEK count=$(( (N + 511) / 512 )) 2>/dev/null | head -c $N | sha256sum'" | cut -d' ' -f1)
-WANT=$(shasum -a 256 "$OUT/tail.bin" | cut -d' ' -f1)
+if command -v sha256sum >/dev/null; then
+	WANT=$(sha256sum "$OUT/tail.bin" | cut -d' ' -f1)
+else
+	WANT=$(shasum -a 256 "$OUT/tail.bin" | cut -d' ' -f1)
+fi
 adb -s "$S" shell "rm -f $TMP"
 [ "$GOT" = "$WANT" ] || { echo "payload-flash.sh: what was read back is not what was written"; exit 1; }
 echo "payload-flash.sh: in the last 96 MiB of $PART, read back and the same"
